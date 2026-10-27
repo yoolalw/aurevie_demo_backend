@@ -1,10 +1,10 @@
-from itertools import count
-
+from services.service_product import ServiceProducts
 from fastapi import APIRouter
 from models.model_product import CreateProduct
 from models.model_product import products
 
 router = APIRouter()
+service = ServiceProducts()
 
 
 # Verifying the healthy of API
@@ -18,19 +18,13 @@ async def healty():
 # Get products by ID
 @router.get("/products/{id_product}")
 async def get_product_from_id(id_product: int):
-    for prod in products:
-        if id_product == prod.id:
-            return {"product": prod}
-    return {"message": "The product doesnt exists"}
+    return service.get_products_by_id(id_product)
 
 
 # Post new products in API
 @router.post("/products/new-product")
 async def post_new_products(product: CreateProduct):
-    id_gen = count(start=1)
-    product.id = next(id_gen)
-    products.append(product)
-    return {"product": product, "id": product.id}
+    return service.create_product(product)
 
 
 # Get all created products
@@ -44,23 +38,10 @@ async def get_products():
 # Put new products data in a product ID
 @router.put("/products/{id_product}")
 async def put_new_product(id_product: int, product: CreateProduct):
-    ind = None
-    for i, prod in enumerate(products):
-        if prod.id == id_product:
-            ind = i
-            break
-    if ind is not None:
-        products[ind] = product
-        products[ind].id = id_product
-        return {"product": product, "message": "The product has been changed!"}
-    return {"message": "The product doesnt exists."}
+    return service.put_product(id_product, product)
 
 
 # Delete products by ID
 @router.delete("/products/{id_product}")
 async def delete_products(id_product: int):
-    for prod in products:
-        if id_product == prod.id:
-            products.remove(prod)
-            return {"message": "The product has been deleted."}
-    return {"message": "The product doesnt exists"}
+    return service.delete_product(id_product)

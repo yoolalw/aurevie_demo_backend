@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+
 # This class is the schema for the creation of products in system, including all the properties necessary for the creation.
 class CreateProduct(BaseModel):
     id: int | None = None
