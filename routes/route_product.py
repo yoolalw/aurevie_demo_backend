@@ -11,7 +11,7 @@ service = ServiceProducts()
 @router.get("/healthy")
 async def healty():
     return {
-        "message": "Everythings is ok!"
+        "message": "Everything is ok!"
     }
 
 

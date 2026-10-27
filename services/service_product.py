@@ -1,4 +1,6 @@
+import random
 from itertools import count
+from random import randint
 
 from fastapi import HTTPException, status
 
@@ -7,10 +9,13 @@ from models.model_product import CreateProduct, products
 
 class ServiceProducts:
 
+    def randint(min=0, max=100):
+        a = random.randint(min, max)
+        return a
+
     def create_product(self, product: CreateProduct):
         try:
-            id_gen = count(start=1)
-            product.id = next(id_gen)
+            product.id = randint(1, 100)
             products.append(product)
             return {"product": product, "id": product.id}
         except ValueError as e:
@@ -49,4 +54,3 @@ class ServiceProducts:
             return {"message": "The product doesnt exists"}
         except Exception as e:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-
