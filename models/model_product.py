@@ -17,7 +17,7 @@ class CreateProduct(BaseModel):
                 {
                     "name": "Mascara",
                     "description": "Gives you more powerfull",
-                    "category": "Cosmetics",
+                    "category": "Makeup",
                     "price": 39.99,
                     "quantity_in_stock": 12,
                     "in_stock": True
@@ -25,7 +25,6 @@ class CreateProduct(BaseModel):
             ]
         }
     }
-
 
 # Because is an local system, all products will be stored in "products" array
 products = []

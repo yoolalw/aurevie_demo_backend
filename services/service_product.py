@@ -1,5 +1,4 @@
 import random
-from itertools import count
 from random import randint
 
 from fastapi import HTTPException, status

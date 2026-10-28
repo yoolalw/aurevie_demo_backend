@@ -3,16 +3,8 @@ from fastapi import APIRouter
 from models.model_product import CreateProduct
 from models.model_product import products
 
-router = APIRouter()
+router = APIRouter(tags=["Products Collection"])
 service = ServiceProducts()
-
-
-# Verifying the healthy of API
-@router.get("/healthy")
-async def healty():
-    return {
-        "message": "Everything is ok!"
-    }
 
 
 # Get products by ID
