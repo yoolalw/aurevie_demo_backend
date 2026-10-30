@@ -13,7 +13,8 @@ class CreateCart(BaseModel):
             "examples": [
                 {
                     "id_user": "null",
-                    "id_product": "null"
+                    "id_product": "null",
+                    "total_quantity": 1
                 }
             ]
         }
