@@ -1,16 +1,16 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 # This class is the schema for the creation of products in system, including all the properties necessary for the creation.
 class CreateProduct(BaseModel):
     id: int | None = None
-    name: str
-    description: str | None = None
-    category: str
-    price: float
-    quantity_in_stock: int
+    name: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    price: float = Field(gt=0)
+    quantity_in_stock: int = Field(ge=0)
     in_stock: bool
-    img_product_url: str
+    img_product_url: str = Field(min_length=1)
 
 
     model_config = {

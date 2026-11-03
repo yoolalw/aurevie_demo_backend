@@ -17,8 +17,8 @@ class ServiceProducts:
             product.id = randint(1, 100)
             products.append(product)
             return {"product": product, "id": product.id}
-        except ValueError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        except ValueError:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect type")
 
     def get_products_by_id(self, id_product: int):
         try:
