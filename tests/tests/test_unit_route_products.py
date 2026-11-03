@@ -39,5 +39,4 @@ class TestUnitRouteProducts:
                data_get_response["product"]["category"] == payload_model_data["category"] and \
                data_get_response["product"]["price"] == payload_model_data["price"] and \
                data_get_response["product"]["quantity_in_stock"] == payload_model_data["quantity_in_stock"] and \
-               data_get_response["product"]["in_stock"] == payload_model_data["in_stock"]
-
+                       data_get_response["product"]["in_stock"] == payload_model_data["in_stock"]
