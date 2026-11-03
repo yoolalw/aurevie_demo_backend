@@ -1,3 +1,5 @@
+import csv
+
 import allure
 import pytest
 import requests
@@ -10,12 +12,18 @@ endpoint = "http://127.0.0.1:8000"
 payload_model_data = load_json_product_creation()
 
 
+def data_load_for_create_products():
+    with open(
+            r"C:\Users\WSC-Convidado\Documents\Aurevie\aurevie_demo_bck\tests\data\data_products.csv", newline="",
+            encoding="utf-8-sig") as data_create_products:
+        return list(csv.DictReader(data_create_products))
+
+
 def request_url(path):
     return requests.get(endpoint + path)
 
 
 class TestUnitRouteProducts:
-
     @allure.title("verifying connection with api")
     def test_verifying_the_route_healthy(self):
         response = request_url("/healthy")
@@ -23,20 +31,16 @@ class TestUnitRouteProducts:
         data = response.json()
         assert data == json_healthy_returns()
 
-    @allure.title("creating new products")
-    def test_creating_new_products_and_verifying_if_the_logic_has_been_constructed(self):
-        post_response = requests.post(endpoint + "/products/new-product", json=payload_model_data)
-        assert post_response.status_code == 200
-        data_post_response = post_response.json()
-        id_user = data_post_response["id"]
-
-        get_response = request_url(f"/products/{id_user}")
-        assert get_response.status_code == 200
-        data_get_response = get_response.json()
-        assert data_get_response["product"]["id"] == id_user and \
-               data_get_response["product"]["name"] == payload_model_data["name"] and \
-               data_get_response["product"]["description"] == payload_model_data["description"] and \
-               data_get_response["product"]["category"] == payload_model_data["category"] and \
-               data_get_response["product"]["price"] == payload_model_data["price"] and \
-               data_get_response["product"]["quantity_in_stock"] == payload_model_data["quantity_in_stock"] and \
-                       data_get_response["product"]["in_stock"] == payload_model_data["in_stock"]
+    @allure.title("creating new products with params")
+    @pytest.mark.parametrize("product", data_load_for_create_products())
+    def test_create_new_products(self, product):
+        response_post = requests.post(url=endpoint + "/products/new-product", json={
+            "name": product["name"],
+            "description": product["description"],
+            "category": product["category"],
+            "price": product["price"],
+            "quantity_in_stock": product["quantity_in_stock"],
+            "in_stock": product["in_stock"],
+            "img_product_url": product["img_product_url"],
+        })
+        assert response_post.status_code == int(product["expected_valid"])

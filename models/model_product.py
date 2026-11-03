@@ -29,5 +29,5 @@ class CreateProduct(BaseModel):
         }
     }
 
-# Because is an local system, all products will be stored in "products" array
+# Because is a local system, all products will be stored in "products" array
 products = []
