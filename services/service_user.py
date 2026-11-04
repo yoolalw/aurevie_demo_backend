@@ -1,9 +1,9 @@
 import random
 from fastapi import HTTPException, status
 from random import randint
-from models.model_user import users
+from schemas.schema_user import users
 
-from models.model_user import CreateUser
+from schemas.schema_user import CreateUser
 
 
 class ServiceUser:

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from models.model_user import CreateUser
+from schemas.schema_user import CreateUser
 from services.service_user import ServiceUser
 
 router = APIRouter(tags=["Users Collection"])

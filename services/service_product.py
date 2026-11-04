@@ -3,7 +3,7 @@ from random import randint
 
 from fastapi import HTTPException, status
 
-from models.model_product import CreateProduct, products
+from schemas.schema_product import CreateProduct, products
 
 
 class ServiceProducts:

@@ -1,5 +1,5 @@
 from itertools import product
-from models.model_cart import CreateCart, CartItemCreate, CartItem
+from schemas.schema_cart import CreateCart, CartItemCreate, CartItem
 from fastapi import APIRouter
 
 from services.service_cart import ServiceCart

@@ -1,7 +1,7 @@
 from services.service_product import ServiceProducts
 from fastapi import APIRouter
-from models.model_product import CreateProduct
-from models.model_product import products
+from schemas.schema_product import CreateProduct
+from schemas.schema_product import products
 
 router = APIRouter(tags=["Products Collection"])
 service = ServiceProducts()
