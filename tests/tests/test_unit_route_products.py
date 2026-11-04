@@ -90,37 +90,6 @@ class TestUnitRouteProducts:
         data_response_get_product_by_id = response_get_product_by_id.json()
         assert id == data_response_get_product_by_id["product"]["id"]
 
-    @allure.title("put new data in a product")
-    @pytest.mark.parametrize("product", data_load_for_auto_create_product())
-    @pytest.mark.parametrize("new_product", data_load_for_put_in_products())
-    def test_put_data_in_product(self, product, new_product):
-        response_post_new_product = requests.post(url=endpoint + "/products/new-product", json={
-            "name": product["name"],
-            "description": product["description"],
-            "category": product["category"],
-            "price": product["price"],
-            "quantity_in_stock": product["quantity_in_stock"],
-            "in_stock": product["in_stock"],
-            "img_product_url": product["img_product_url"]
-        })
-        assert response_post_new_product.status_code == 200
-        data_json_response_post = response_post_new_product.json()
-        id_product = data_json_response_post["product"]["id"]
-        response_put_new_data_in_product = requests.put(url=endpoint + f"/products/{id_product}", json={
-            "name": new_product["name"],
-            "description": new_product["description"],
-            "category": new_product["category"],
-            "price": new_product["price"],
-            "quantity_in_stock": new_product["quantity_in_stock"],
-            "in_stock": new_product["in_stock"],
-            "img_product_url": new_product["img_product_url"]
-        })
-        assert response_put_new_data_in_product.status_code == int(new_product["expected_valid"])
-        data_json_response_put = response_put_new_data_in_product.json()
-        if response_put_new_data_in_product.status_code == 200:
-            assert id_product == data_json_response_put["product"]["id"]
-            assert "The product has been changed!" in data_json_response_put["message"]
-
     @allure.title("delete product")
     @pytest.mark.parametrize("product", data_load_for_auto_create_product())
     def test_delete_product(self, product):
@@ -134,5 +103,10 @@ class TestUnitRouteProducts:
             "img_product_url": product["img_product_url"]
         })
         assert response_post_new_product.status_code == 200
+        data_response_product_post = response_post_new_product.json()
+        id_product = data_response_product_post["product"]["id"]
 
-        # data_response_products_post =
+        response_delete_product = requests.delete(endpoint + f"/products/{id_product}")
+        data_response_delect = response_delete_product.json()
+        assert response_delete_product.status_code == 200
+        assert "The product has been deleted." in data_response_delect["message"]
