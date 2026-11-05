@@ -4,7 +4,7 @@ from random import randint
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from schemas.schema_product import CreateProduct, products
+from schemas.schema_product import CreateProduct
 
 
 class ServiceProducts:
@@ -14,48 +14,45 @@ class ServiceProducts:
     def get_products(self):
         return self.db.query(CreateProduct).all()
 
-    def randint(min=0, max=100):
-        a = random.randint(min, max)
-        return a
 
     def create_product(self, product: CreateProduct):
         try:
-            product.id = randint(1, 100)
-            products.append(product)
-            return {"product": product, "id": product.id}
+            new_product = CreateProduct(name=product.name,
+                                        category=product.category,
+                                        description=product.description, price=product.price,
+                                        quantity_in_stock=product.quantity_in_stock, in_stock=product.in_stock,
+                                        img_product_url=product.img_product_url)
+            self.db.add(new_product)
+            self.db.commit()
+            self.db.refresh(new_product)
+            return {"product": new_product, "id": new_product.id}
+
         except ValueError:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect type")
 
     def get_products_by_id(self, id_product: int):
-        try:
-            for prod in products:
-                if id_product == prod.id:
-                    return {"product": prod}
-            return {"message": "The product doesnt exists"}
-        except Exception as e:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        return self.db.query(CreateProduct).filter(CreateProduct.id == id_product).first()
 
     def put_product(self, id_product: int, product: CreateProduct):
-        try:
-            ind = None
-            for i, prod in enumerate(products):
-                if prod.id == id_product:
-                    ind = i
-                    break
-            if ind is not None:
-                products[ind] = product
-                products[ind].id = id_product
-                return {"product": product, "message": "The product has been changed!"}
-            return {"message": "The product doesnt exists."}
-        except ValueError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        product_exists = self.db.query(CreateProduct).filter(CreateProduct.id == id_product).first()
+        if not product_exists:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="The product doesnt exists")
+        product_exists.name = product.name
+        product_exists.category = product.category
+        product_exists.description = product.description
+        product_exists.price = product.price
+        product_exists.quantity_in_stock = product.quantity_in_stock
+        product_exists.in_stock = product.in_stock
+        product_exists.img_product_url = product.img_product_url
+
+        self.db.commit()
+        self.db.refresh(product)
+        return product
 
     def delete_product(self, id_product: int):
-        try:
-            for prod in products:
-                if id_product == prod.id:
-                    products.remove(prod)
-                    return {"message": "The product has been deleted."}
-            return {"message": "The product doesnt exists"}
-        except Exception as e:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        product_exists = self.db.query(CreateProduct).filter(CreateProduct.id == id_product).first()
+        self.db.delete(product_exists)
+        self.db.commit()
+        self.db.refresh(id_product)
+        return {"message": "Product deleted sucessfuly!"}
+

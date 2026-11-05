@@ -15,6 +15,8 @@ app.add_middleware(DBSessionMiddleware, db_url=os.environ['DATABASE_URL'])
 app.include_router(router_product)
 app.include_router(router_user)
 app.include_router(router_cart)
+
+
 # Verifying the healthy of API
 @app.get("/healthy")
 async def healty():

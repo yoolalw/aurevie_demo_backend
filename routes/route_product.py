@@ -7,7 +7,6 @@ router = APIRouter(tags=["Products Collection"])
 service = ServiceProducts()
 
 
-
 # Get products by ID
 @router.get("/products/{id_product}")
 async def get_product_from_id(id_product: int):
