@@ -29,5 +29,10 @@ class CreateProduct(BaseModel):
         }
     }
 
+
+    class Config:
+        orm_mode = True
+
+
 # Because is a local system, all products will be stored in "products" array
 products = []

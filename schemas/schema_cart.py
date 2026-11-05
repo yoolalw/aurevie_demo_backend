@@ -17,7 +17,8 @@ class CreateCart(BaseModel):
             ]
         }
     }
-
+    class Config:
+        orm_mode = True
 
 class CartItemCreate(BaseModel):
     id_product: int
@@ -34,6 +35,8 @@ class CartItemCreate(BaseModel):
         }
     }
 
+    class Config:
+        orm_mode = True
 
 class CartItem(BaseModel):
     id_product: int
@@ -54,5 +57,7 @@ class CartItem(BaseModel):
         }
     }
 
+    class Config:
+        orm_mode = True
 
 carts = []

@@ -2,11 +2,17 @@ import random
 from random import randint
 
 from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 from schemas.schema_product import CreateProduct, products
 
 
 class ServiceProducts:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_products(self):
+        return self.db.query(CreateProduct).all()
 
     def randint(min=0, max=100):
         a = random.randint(min, max)

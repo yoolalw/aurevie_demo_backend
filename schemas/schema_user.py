@@ -22,5 +22,7 @@ class CreateUser(BaseModel):
         }
     }
 
+    class Config:
+        orm_mode = True
 
 users = []
