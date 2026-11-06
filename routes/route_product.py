@@ -2,6 +2,7 @@ from fastapi.params import Depends
 from sqlalchemy.orm import Session
 
 from database import get_connection
+from schemas.schema_product import CreateProduct
 from services.service_product import ServiceProducts
 from fastapi import APIRouter
 
@@ -26,6 +27,12 @@ router = APIRouter(tags=["Products Collection"])
 def get_products(db: Session = Depends(get_connection)):
     service = ServiceProducts(db)
     return service.get_products()
+
+
+@router.post("/products/new-product")
+def create_new_product(product: CreateProduct, db: Session = Depends(get_connection)):
+    service = ServiceProducts(db)
+    return service.create_products(product)
 
 # # Put new products data in a product ID
 # @router.put("/products/{id_product}")
