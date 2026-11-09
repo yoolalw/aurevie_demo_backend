@@ -49,3 +49,31 @@ class ServiceProducts:
 
         self.db.commit()
         return new_product
+
+    def put_product(self, id_product: int, new_product:CreateProduct):
+        qry = text(
+            """
+            UPDATE products
+            SET name = :name, description = :description, price = :price, quantity_in_stock = :quantity_in_stock, in_stock = :in_stock
+            WHERE id = :id_product
+            """
+        )
+        params = {
+            "name": new_product.name,
+            "description": new_product.description,
+            "price": new_product.price,
+            "quantity_in_stock": new_product.quantity_in_stock,
+            "in_stock": new_product.in_stock
+        }
+
+
+    def delete_product(self, id_product: int):
+        qry = text(
+            """
+            DELETE FROM products
+            WHERE id = :id_product
+            """
+        )
+        results = self.db.execute(qry, {"id_product": id_product})
+        self.db.commit()
+        return {"message": "The product has been deleted!"}
