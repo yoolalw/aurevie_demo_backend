@@ -1,7 +1,12 @@
+from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from schemas.schema_product import CreateProduct
+
+
+def ProductNotFound(Exception):
+    pass
 
 
 class ServiceProducts:
@@ -12,8 +17,11 @@ class ServiceProducts:
         qry = text(
             """SELECT * FROM products"""
         )
-        result = self.db.execute(qry)
-        return result.mappings().all()
+        try:
+            result = self.db.execute(qry)
+            return result.mappings().all()
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
     def get_product_by_id(self, id_product: int):
         qry = text(
@@ -23,8 +31,14 @@ class ServiceProducts:
             WHERE id = :id_product
             """
         )
-        result = self.db.execute(qry, {"id_product": id_product})
-        return result.mappings().first()
+        try:
+            result = self.db.execute(qry, {"id_product": id_product})
+            expected = result.mappings().first()
+            if expected is None:
+                return {"message": "The product ID does not exists"}
+            return expected
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
     def create_products(self, product: CreateProduct):
         qry = text(
@@ -43,12 +57,15 @@ class ServiceProducts:
             "in_stock": product.in_stock,
             "img_product_url": product.img_product_url
         }
-        results = self.db.execute(qry, params)
+        try:
+            results = self.db.execute(qry, params)
 
-        new_product = results.mappings().first()
+            new_product = results.mappings().first()
 
-        self.db.commit()
-        return new_product
+            self.db.commit()
+            return new_product
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
     def put_product(self, id_product: int, new_product: CreateProduct):
         qry = text(
@@ -66,10 +83,14 @@ class ServiceProducts:
             "quantity_in_stock": new_product.quantity_in_stock,
             "in_stock": new_product.in_stock
         }
-        results = self.db.execute(qry, params)
-
-        self.db.commit()
-        return {"message": "The product has been updated", "product": params}
+        try:
+            result = self.db.execute(qry, params)
+            if result.rowcount == 0:
+                return {"message": "The product ID does not exists"}
+            self.db.commit()
+            return {"message": "The product has been updated", "product": params}
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
     def delete_product(self, id_product: int):
         qry = text(
@@ -78,6 +99,11 @@ class ServiceProducts:
             WHERE id = :id_product
             """
         )
-        results = self.db.execute(qry, {"id_product": id_product})
-        self.db.commit()
-        return {"message": "The product has been deleted!"}
+        try:
+            results = self.db.execute(qry, {"id_product": id_product})
+            if results.rowcount == 0:
+                return {"message": "The product ID does not exists"}
+            self.db.commit()
+            return {"message": "The product has been deleted!"}
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error:")

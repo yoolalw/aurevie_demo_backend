@@ -8,7 +8,7 @@ from database import Base
 class Products(Base):
     __tablename__ = "products"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, unique=True, index=True)
     name = Column(String, nullable=False)
     description = Column(String)
     category = Column(String)
