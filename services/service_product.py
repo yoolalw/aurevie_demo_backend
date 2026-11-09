@@ -2,7 +2,7 @@ from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-from schemas.schema_product import CreateProduct
+from schemas.schema_product import CreateProduct, ReduceStockOfProduct
 
 
 def ProductNotFound(Exception):
@@ -107,3 +107,52 @@ class ServiceProducts:
             return {"message": "The product has been deleted!"}
         except SQLAlchemyError as e:
             raise Exception("Internal Error:")
+
+    def reduce_stock(self, id_product: int, quantity_reduced: ReduceStockOfProduct):
+        qry_update = text(
+            """
+            UPDATE products
+            SET quantity_in_stock = quantity_in_stock - :quantity_reduced
+            WHERE id = :id_product
+            
+            """
+        )
+        qry_verif = text(
+            """
+            SELECT quantity_in_stock
+            FROM products
+            WHERE id = :id_product
+
+            """
+        )
+        param_for_verif = {
+            "id_product": id_product,
+        }
+        params_for_update = {
+            "id_product": id_product,
+            "quantity_reduced": quantity_reduced.quantity_in_stock
+        }
+        try:
+            result_from_select = self.db.execute(qry_verif, param_for_verif)
+            results_verif = result_from_select.fetchone()
+            if results_verif is None:
+                return {"message": "Error verifying the size of the product"}
+
+            results_update = self.db.execute(qry_update, params_for_update)
+            if results_update.rowcount == 0:
+                return {"message": "The product ID does not exists"}
+
+            if results_verif < quantity_reduced.quantity_in_stock:
+                return {"message": "The quantity is greater than the amount in stock"}
+
+            self.db.commit()
+            finally_result = self.db.execute(text("""
+            SELECT name, description, price, quantity_in_stock, in_stock
+            FROM products
+            WHERE id = :id_product
+            """), param_for_verif)
+            return finally_result.mappings().first()
+
+
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)

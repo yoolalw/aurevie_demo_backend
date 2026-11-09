@@ -2,7 +2,7 @@ from fastapi.params import Depends
 from sqlalchemy.orm import Session
 
 from database import get_connection
-from schemas.schema_product import CreateProduct
+from schemas.schema_product import CreateProduct, ReduceStockOfProduct
 from services.service_product import ServiceProducts
 from fastapi import APIRouter
 
@@ -49,6 +49,11 @@ def put_new_product(id_product: int, new_product: CreateProduct, db: Session = D
 def delete_products(id_product:int, db:Session = Depends(get_connection)):
     service = ServiceProducts(db)
     return service.delete_product(id_product)
+
+@router.put("/products/{id_product}/new-stock")
+def put_new_stock(id_product:int, new_stock:ReduceStockOfProduct, db:Session=Depends(get_connection)):
+    service = ServiceProducts(db)
+    return service.reduce_stock(id_product, new_stock)
 
 # # Put new products data in a product ID
 # @router.put("/products/{id_product}")

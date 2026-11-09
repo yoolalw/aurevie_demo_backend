@@ -16,3 +16,4 @@ class Products(Base):
     quantity_in_stock = Column(Integer)
     in_stock = Column(Boolean)
     img_product_url = Column(String)
+

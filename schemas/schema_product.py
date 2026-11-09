@@ -28,3 +28,6 @@ class CreateProduct(BaseModel):
             ]
         }
     }
+
+class ReduceStockOfProduct(BaseModel):
+    quantity_in_stock: int = Field(ge=0)
