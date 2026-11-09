@@ -50,7 +50,7 @@ class ServiceProducts:
         self.db.commit()
         return new_product
 
-    def put_product(self, id_product: int, new_product:CreateProduct):
+    def put_product(self, id_product: int, new_product: CreateProduct):
         qry = text(
             """
             UPDATE products
@@ -59,13 +59,17 @@ class ServiceProducts:
             """
         )
         params = {
+            "id_product": id_product,
             "name": new_product.name,
             "description": new_product.description,
             "price": new_product.price,
             "quantity_in_stock": new_product.quantity_in_stock,
             "in_stock": new_product.in_stock
         }
+        results = self.db.execute(qry, params)
 
+        self.db.commit()
+        return {"message": "The product has been updated", "product": params}
 
     def delete_product(self, id_product: int):
         qry = text(

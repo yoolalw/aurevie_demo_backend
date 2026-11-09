@@ -40,6 +40,11 @@ def create_new_product(product: CreateProduct, db: Session = Depends(get_connect
     service = ServiceProducts(db)
     return service.create_products(product)
 
+@router.put("/products/{id_product}")
+def put_new_product(id_product: int, new_product: CreateProduct, db: Session = Depends(get_connection)):
+    service = ServiceProducts(db)
+    return service.put_product(id_product, new_product)
+
 @router.delete("/products/{id_product}")
 def delete_products(id_product:int, db:Session = Depends(get_connection)):
     service = ServiceProducts(db)
