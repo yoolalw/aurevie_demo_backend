@@ -29,6 +29,12 @@ def get_products(db: Session = Depends(get_connection)):
     return service.get_products()
 
 
+@router.get("/products/{id_product}")
+def get_products_by_id(id_product: int, db: Session = Depends(get_connection)):
+    service = ServiceProducts(db)
+    return service.get_product_by_id(id_product)
+
+
 @router.post("/products/new-product")
 def create_new_product(product: CreateProduct, db: Session = Depends(get_connection)):
     service = ServiceProducts(db)

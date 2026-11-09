@@ -1,7 +1,3 @@
-import random
-from random import randint
-
-from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
@@ -18,6 +14,17 @@ class ServiceProducts:
         )
         result = self.db.execute(qry)
         return result.mappings().all()
+
+    def get_product_by_id(self, id_product: int):
+        qry = text(
+            """
+            SELECT id, name, description, price, quantity_in_stock
+            FROM products
+            WHERE id = :id_product
+            """
+        )
+        result = self.db.execute(qry, {"id_product": id_product})
+        return result.mappings().first()
 
     def create_products(self, product: CreateProduct):
         qry = text(
