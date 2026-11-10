@@ -20,3 +20,4 @@ class CartItem(Base):
     quantity = Column(Integer)
     unit_price = Column(Float)
     subtotal = Column(Float)
+

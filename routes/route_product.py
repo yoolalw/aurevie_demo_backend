@@ -50,7 +50,7 @@ def delete_products(id_product:int, db:Session = Depends(get_connection)):
     service = ServiceProducts(db)
     return service.delete_product(id_product)
 
-@router.put("/products/{id_product}/new-stock")
+@router.put("/products/{id_product}/reduce-stock")
 def put_new_stock(id_product:int, new_stock:ReduceStockOfProduct, db:Session=Depends(get_connection)):
     service = ServiceProducts(db)
     return service.reduce_stock(id_product, new_stock)

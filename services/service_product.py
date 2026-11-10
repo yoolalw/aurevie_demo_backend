@@ -59,7 +59,6 @@ class ServiceProducts:
         }
         try:
             results = self.db.execute(qry, params)
-
             new_product = results.mappings().first()
 
             self.db.commit()
@@ -109,12 +108,19 @@ class ServiceProducts:
             raise Exception("Internal Error:")
 
     def reduce_stock(self, id_product: int, quantity_reduced: ReduceStockOfProduct):
-        qry_update = text(
+        qry_update_quantity_in_stock = text(
             """
             UPDATE products
             SET quantity_in_stock = quantity_in_stock - :quantity_reduced
             WHERE id = :id_product
             
+            """
+        )
+        qry_update_status_in_stock = text(
+            """
+            UPDATE products
+            SET in_stock = FALSE
+            WHERE id = :id_product
             """
         )
         qry_verif = text(
@@ -134,16 +140,21 @@ class ServiceProducts:
         }
         try:
             result_from_select = self.db.execute(qry_verif, param_for_verif)
-            results_verif = result_from_select.fetchone()
+            result_to_fetch_one = result_from_select.fetchone()
+            results_verif = result_to_fetch_one[0]
             if results_verif is None:
-                return {"message": "Error verifying the size of the product"}
+                return {"message": "The product ID does not exists"}
 
-            results_update = self.db.execute(qry_update, params_for_update)
+            results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
             if results_update.rowcount == 0:
                 return {"message": "The product ID does not exists"}
 
             if results_verif < quantity_reduced.quantity_in_stock:
                 return {"message": "The quantity is greater than the amount in stock"}
+
+            if results_verif - quantity_reduced.quantity_in_stock == 0:
+                self.db.execute(qry_update_status_in_stock, param_for_verif)
+                self.db.commit()
 
             self.db.commit()
             finally_result = self.db.execute(text("""
