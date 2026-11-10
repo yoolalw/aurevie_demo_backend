@@ -1,13 +1,12 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CreateUser(BaseModel):
     id: int | None = None
-    name: str
-    username: str
-    email: str
-    password: str
-
+    name: str = Field(min_length=1)
+    username: str = Field(min_length=1)
+    email: str = Field(min_length=1)
+    password: str = Field(min_length=1)
 
     model_config = {
         "json_schema_extra": {
@@ -23,4 +22,6 @@ class CreateUser(BaseModel):
     }
 
 
-users = []
+class LoginUser(BaseModel):
+    email: str
+    password: str

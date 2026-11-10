@@ -1,3 +1,4 @@
+
 from sqlalchemy import Column, Integer, String, Float, Boolean, create_engine, MetaData, Table, DDL, event
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker

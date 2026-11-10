@@ -4,8 +4,6 @@ from fastapi import HTTPException, status
 
 from schemas.schema_cart import CreateCart, carts, CartItem, CartItemCreate
 
-from schemas.schema_user import users
-
 
 class ServiceCart:
     def create_cart(self, id_user: int):

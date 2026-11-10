@@ -5,7 +5,7 @@ from routes.route_product import router as router_product
 from routes.route_user import router as router_user
 from routes.route_cart import router as router_cart
 from models.model_product import Products
-
+from models.model_user import Users
 app = FastAPI()
 
 app.include_router(router_product)

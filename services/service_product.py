@@ -166,4 +166,5 @@ class ServiceProducts:
 
 
         except SQLAlchemyError as e:
-            raise Exception("Internal Error: ", e)
+            self.db.rollback()
+            raise
