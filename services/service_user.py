@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 # from jose import JWTError, jwt
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from passlib.context import CryptContext
-from schemas.schema_user import CreateUser, ChangePassword
+from schemas.schema_user import CreateUser, ChangePassword, LoginUser
 
 
 class ServiceUser:
@@ -24,11 +24,14 @@ class ServiceUser:
         password_bytes = hashlib.sha256(password.encode("utf-8")).digest()
         password_encoded = base64.b64encode(password_bytes).decode("utf-8")
         return self.bcrypt_context.hash(password_encoded)
+
     # -> Created to verify and compare the password receive and the existent password, this method is for login route
     def verify_password(self, password: str, hashed_password: str):
-        password_bytes = hashlib.sha256(password.encode("utf-8")).digest() # The digest is basically the function that verify the size of the password
+        password_bytes = hashlib.sha256(password.encode(
+            "utf-8")).digest()  # The digest is basically the function that verify the size of the password
         password_encoded = base64.b64encode(password_bytes).decode("utf-8")
-        return self.bcrypt_context.verify(password_encoded, hashed_password) # Compare and verify if the passwords matches
+        return self.bcrypt_context.verify(password_encoded,
+                                          hashed_password)  # Compare and verify if the passwords matches
 
     def create_user(self, new_user: CreateUser):
         qry_insert = text("""
@@ -47,12 +50,13 @@ class ServiceUser:
             FROM users
             WHERE username = :username
         """)
-        hashed_password  = self.hash_password(new_user.password) # Pass the function in the convertor and transform in a variable
+        hashed_password = self.hash_password(
+            new_user.password)  # Pass the function in the convertor and transform in a variable
         params_for_insert_new_user = {
             "name": new_user.name,
             "username": new_user.username,
             "email": new_user.email,
-            "password": hashed_password # Now, call the variable after the convertor
+            "password": hashed_password  # Now, call the variable after the convertor
         }
 
         params_for_check_email = {
@@ -155,6 +159,39 @@ class ServiceUser:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The user ID does not exist")
             self.db.commit()
             return {"message": "The user has been deleted"}
+
+        except IntegrityError as e:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    def login(self, login_data: LoginUser):
+        qry_login = text(
+            """
+            SELECT id, name, username, email, password
+            FROM users
+            WHERE email = :email
+            """
+        )
+        param_for_login = {
+            "email": login_data.email
+        }
+
+        try:
+            result_login = self.db.execute(qry_login, param_for_login)
+            user_from_db = result_login.mappings().first()
+            if user_from_db is None:
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+            password_is_valid = self.verify_password(login_data.password, user_from_db["password"])
+            if not password_is_valid:
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+            return {
+                "message": "Login successful",
+                "user": {
+                    "id": user_from_db["id"],
+                    "name": user_from_db["name"],
+                    "username": user_from_db["username"],
+                    "email": user_from_db["email"],
+                }
+            }
 
         except IntegrityError as e:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

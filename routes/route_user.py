@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from database import get_connection
-from schemas.schema_user import CreateUser, ChangePassword
+from schemas.schema_user import CreateUser, ChangePassword, LoginUser
 from services.service_user import ServiceUser
 
 router = APIRouter(tags=["Users Collection"])
@@ -36,3 +36,9 @@ def change_user_password(id_user: int, password: ChangePassword, db: Session = D
 def delete_user_by_id(id_user: int, db: Session = Depends(get_connection)):
     service = ServiceUser(db)
     return service.delete_user(id_user)
+
+
+@router.post("/auth/login")
+def login(login_data: LoginUser, db: Session = Depends(get_connection)):
+    service = ServiceUser(db)
+    return service.login(login_data)
