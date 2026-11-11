@@ -1,9 +1,14 @@
+import base64
+import hashlib
+
 from fastapi import HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from sqlalchemy.orm import Session
-from sqlalchemy.sql.coercions import expect
-
+# from sqlalchemy.sql.coercions import expect
+# from jose import JWTError, jwt
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from passlib.context import CryptContext
 from schemas.schema_user import CreateUser, ChangePassword
 
 
@@ -11,6 +16,19 @@ class ServiceUser:
 
     def __init__(self, db: Session):
         self.db = db
+        self.bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        self.oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
+
+    # -> Return and verify the bytes size of the password, after all, decode to utf-8 to be accepted in bcrypt format
+    def hash_password(self, password: str) -> str:
+        password_bytes = hashlib.sha256(password.encode("utf-8")).digest()
+        password_encoded = base64.b64encode(password_bytes).decode("utf-8")
+        return self.bcrypt_context.hash(password_encoded)
+    # -> Created to verify and compare the password receive and the existent password, this method is for login route
+    def verify_password(self, password: str, hashed_password: str):
+        password_bytes = hashlib.sha256(password.encode("utf-8")).digest() # The digest is basically the function that verify the size of the password
+        password_encoded = base64.b64encode(password_bytes).decode("utf-8")
+        return self.bcrypt_context.verify(password_encoded, hashed_password) # Compare and verify if the passwords matches
 
     def create_user(self, new_user: CreateUser):
         qry_insert = text("""
@@ -29,11 +47,12 @@ class ServiceUser:
             FROM users
             WHERE username = :username
         """)
+        hashed_password  = self.hash_password(new_user.password) # Pass the function in the convertor and transform in a variable
         params_for_insert_new_user = {
             "name": new_user.name,
             "username": new_user.username,
             "email": new_user.email,
-            "password": new_user.password
+            "password": hashed_password # Now, call the variable after the convertor
         }
 
         params_for_check_email = {
@@ -111,7 +130,6 @@ class ServiceUser:
 
         }
         try:
-
             results_qry = self.db.execute(qry_update, params)
             format_results = results_qry.rowcount
             if format_results == 0:
