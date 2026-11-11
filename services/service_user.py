@@ -2,8 +2,9 @@ from fastapi import HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.coercions import expect
 
-from schemas.schema_user import CreateUser
+from schemas.schema_user import CreateUser, ChangePassword
 
 
 class ServiceUser:
@@ -64,7 +65,8 @@ class ServiceUser:
         except IntegrityError as e:
             self.db.rollback()
 
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User data violates a database constraint")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="User data violates a database constraint")
 
     def get_users(self):
         qry = text(
@@ -95,9 +97,46 @@ class ServiceUser:
             self.db.rollback()
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
+    def update_passord(self, id_user: int, password: ChangePassword):
+        qry_update = text(
+            """
+            UPDATE users
+            SET password = :password
+            WHERE id = :id_user
+            """
+        )
+        params = {
+            "id_user": id_user,
+            "password": password.password
 
-    def put_new_data_in_user(self, id_user: int, new_user: CreateUser):
-        pass
+        }
+        try:
+
+            results_qry = self.db.execute(qry_update, params)
+            format_results = results_qry.rowcount
+            if format_results == 0:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The user ID does not exist")
+            self.db.commit()
+            return {"message": "The password has been changed"}
+
+        except IntegrityError as e:
+            self.db.rollback()
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     def delete_user(self, id_user: int):
-        pass
+        qry_delete = text(
+            """
+            DELETE FROM users
+            WHERE id = :id_user
+            """
+        )
+        try:
+            results_from_delete = self.db.execute(qry_delete, {"id_user": id_user})
+            format_results = results_from_delete.rowcount
+            if format_results == 0:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The user ID does not exist")
+            self.db.commit()
+            return {"message": "The user has been deleted"}
+
+        except IntegrityError as e:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

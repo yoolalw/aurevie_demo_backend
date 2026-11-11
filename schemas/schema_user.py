@@ -23,5 +23,9 @@ class CreateUser(BaseModel):
 
 
 class LoginUser(BaseModel):
-    email: str
-    password: str
+    email: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
+class ChangePassword(BaseModel):
+    password: str = Field(min_length=1)
