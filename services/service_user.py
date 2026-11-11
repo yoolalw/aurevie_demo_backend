@@ -1,7 +1,12 @@
 import base64
+import datetime
 import hashlib
+import os
+from datetime import timedelta
+from time import timezone
 
 from fastapi import HTTPException, status
+from jose import jwt
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from sqlalchemy.orm import Session
@@ -10,9 +15,15 @@ from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from passlib.context import CryptContext
 from schemas.schema_user import CreateUser, ChangePassword, LoginUser
-
+import secrets
+print(secrets.token_urlsafe(32))
 
 class ServiceUser:
+
+    SECRET_KEY = os.getenv("SECRET_KEY")  # os.getenv take all variables created on .env
+    ALGORITHM = "HS256" # determine the type of hash
+    ACCESS_TOKEN_EXPIRE_MINUTES = 30 # determine the time expiration of the token
+
 
     def __init__(self, db: Session):
         self.db = db
@@ -32,6 +43,13 @@ class ServiceUser:
         password_encoded = base64.b64encode(password_bytes).decode("utf-8")
         return self.bcrypt_context.verify(password_encoded,
                                           hashed_password)  # Compare and verify if the passwords matches
+
+    def create_access_token(self, data: dict):
+        to_encode = data.copy()
+        expire = datetime.now(timezone.utc) + timedelta(minutes=self.ACCESS_TOKEN_EXPIRE_MINUTES)
+        to_encode.update({"exp": expire})
+        encoded_jwt = jwt.encoded(to_encode, self.SECRET_KEY, algorithm=self.ALGORITHM)
+        return encoded_jwt
 
     def create_user(self, new_user: CreateUser):
         qry_insert = text("""

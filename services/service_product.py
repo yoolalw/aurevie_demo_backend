@@ -4,7 +4,6 @@ from sqlalchemy import text
 
 from schemas.schema_product import CreateProduct, ReduceStockOfProduct
 
-
 def ProductNotFound(Exception):
     pass
 
