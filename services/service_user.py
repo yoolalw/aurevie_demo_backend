@@ -76,7 +76,25 @@ class ServiceUser:
         return result.mappings().all()
 
     def get_users_by_id(self, id_user: int):
-        pass
+        qry = text(
+            """
+            SELECT name, username, email
+            FROM users
+            WHERE id = :id_user    
+            """
+        )
+        try:
+            results_from_query = self.db.execute(qry, {"id_user": id_user})
+
+            mapped_result = results_from_query.mappings().first()
+            if mapped_result is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The user ID does not exists")
+            return mapped_result
+
+        except IntegrityError as e:
+            self.db.rollback()
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
 
     def put_new_data_in_user(self, id_user: int, new_user: CreateUser):
         pass
