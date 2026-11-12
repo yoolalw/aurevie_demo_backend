@@ -52,6 +52,7 @@ dependencies = [
     { name = "fastapi-sqlalchemy" },
     { name = "passlib", extra = ["bcrypt"] },
     { name = "psycopg", extra = ["binary"] },
+    { name = "python-dotenv" },
     { name = "python-jose", extra = ["cryptography"] },
     { name = "sqlalchemy" },
 ]
@@ -63,6 +64,7 @@ requires-dist = [
     { name = "fastapi-sqlalchemy", specifier = ">=0.2.1" },
     { name = "passlib", extras = ["bcrypt"], specifier = ">=1.7.4" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.8" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "python-jose", extras = ["cryptography"], specifier = ">=3.5.0" },
     { name = "sqlalchemy", specifier = ">=2.1.8" },
 ]
