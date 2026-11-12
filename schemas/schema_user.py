@@ -27,5 +27,17 @@ class LoginUser(BaseModel):
     password: str = Field(min_length=1)
 
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "email": "lalw@example.aurevie",
+                    "password": "Lalw@123"
+                }
+            ]
+        }
+    }
+
+
 class ChangePassword(BaseModel):
     password: str = Field(min_length=1)
