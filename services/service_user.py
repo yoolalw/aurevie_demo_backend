@@ -26,8 +26,10 @@ print(secrets.token_urlsafe(32))
 class ServiceUser:
     SECRET_KEY = os.getenv("SECRET_KEY")  # os.getenv take all variables created on .env
     ALGORITHM = os.getenv("ALGORITHM", "HS256")  # determine the type of hash
-    ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 1)  # determine the time expiration of the token
+    ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES",
+                                            1)  # determine the time expiration of the token
     oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
+    bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
     if not SECRET_KEY:
         raise RuntimeError("no secret key")
 
@@ -69,8 +71,6 @@ class ServiceUser:
 
         except JWTError:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate the JWT token.")
-
-
 
     def create_user(self, new_user: CreateUser):
         qry_insert = text("""
