@@ -42,14 +42,16 @@ def get_user_by_id(id_user: int, db: Session = Depends(get_connection)):
 
 
 @router.patch("/users/{id_user}", status_code=status.HTTP_200_OK)
-def change_user_password(id_user: int, password: ChangePassword, db: Session = Depends(get_connection)):
+def change_user_password(id_user: int, password: ChangePassword, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
     service = ServiceUser(db)
+    service.validate_token(token)
     return service.update_password(id_user, password)
 
 
 @router.delete("/users/{id_user}", status_code=status.HTTP_200_OK)
-def delete_user_by_id(id_user: int, db: Session = Depends(get_connection)):
+def delete_user_by_id(id_user: int, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
     service = ServiceUser(db)
+    service.validate_token(token)
     return service.delete_user(id_user)
 
 
