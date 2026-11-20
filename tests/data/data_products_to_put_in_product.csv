@@ -1,0 +1,11 @@
+﻿name,description,category,price,quantity_in_stock,in_stock,img_product_url,expected_valid
+LipBloossYourSins,Lip Gloss Red Blood!,Makeup,49.99,10,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,200
+LipBloossyEmpty,Gloss sem unidades disponíveis,Makeup,29.99,0,False,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,200
+MiniBloossy,Gloss de tamanho mini,Makeup,0.01,1,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,200
+,Produto sem nome,Makeup,49.99,10,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,422
+GlossNoDescription,,Makeup,49.99,10,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,422
+GlossNoCategory,Gloss sem categoria,,49.99,10,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,422
+FreeGloss,Gloss com preço zero,Makeup,0.0,10,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,422
+NegativePriceGloss,Gloss com preço negativo,Makeup,-10.0,10,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,422
+NegativeStockGloss,Gloss com quantidade negativa,Makeup,49.99,-1,True,https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg,422
+GlossInvalidImage,Gloss com URL inválida,Makeup,49.99,dasdasdasd,True,imagem_sem_url,422

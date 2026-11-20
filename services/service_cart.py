@@ -2,9 +2,7 @@ import random
 
 from fastapi import HTTPException, status
 
-from models.model_cart import CreateCart, carts, CartItem, CartItemCreate
-from models.model_product import products
-from models.model_user import users
+from schemas.schema_cart import CreateCart, carts, CartItem, CartItemCreate
 
 
 class ServiceCart:

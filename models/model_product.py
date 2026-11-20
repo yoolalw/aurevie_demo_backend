@@ -1,32 +1,20 @@
-from pydantic import BaseModel
+
+from sqlalchemy import Column, Integer, String, Float, Boolean, create_engine, MetaData, Table, DDL, event
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+from database import Base
 
 
-# This class is the schema for the creation of products in system, including all the properties necessary for the creation.
-class CreateProduct(BaseModel):
-    id: int | None = None
-    name: str
-    description: str | None = None
-    category: str
-    price: float
-    quantity_in_stock: int
-    in_stock: bool
-    img_product_url: str
+class Products(Base):
+    __tablename__ = "products"
 
-    model_config = {
-        "json_schema_extra": {
-            "examples": [
-                {
-                    "name": "Mascara",
-                    "description": "Gives you more powerfull",
-                    "category": "Makeup",
-                    "price": 39.99,
-                    "quantity_in_stock": 12,
-                    "in_stock": True,
-                    "img_product_url": "http://localhost:8000/assets"
-                }
-            ]
-        }
-    }
+    id = Column(Integer, primary_key=True, unique=True, index=True)
+    name = Column(String, nullable=False)
+    description = Column(String)
+    category = Column(String)
+    price = Column(Float, nullable=False)
+    quantity_in_stock = Column(Integer)
+    in_stock = Column(Boolean)
+    img_product_url = Column(String)
 
-# Because is a local system, all products will be stored in "products" array
-products = []

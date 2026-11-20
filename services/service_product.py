@@ -1,55 +1,169 @@
-import random
-from random import randint
+from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
+from sqlalchemy.orm import Session
+from sqlalchemy import text
 
-from fastapi import HTTPException, status
+from schemas.schema_product import CreateProduct, ReduceStockOfProduct
 
-from models.model_product import CreateProduct, products
+def ProductNotFound(Exception):
+    pass
 
 
 class ServiceProducts:
+    def __init__(self, db: Session):
+        self.db = db
 
-    def randint(min=0, max=100):
-        a = random.randint(min, max)
-        return a
-
-    def create_product(self, product: CreateProduct):
+    def get_products(self):
+        qry = text(
+            """SELECT * FROM products"""
+        )
         try:
-            product.id = randint(1, 100)
-            products.append(product)
-            return {"product": product, "id": product.id}
-        except ValueError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+            result = self.db.execute(qry)
+            return result.mappings().all()
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
-    def get_products_by_id(self, id_product: int):
+    def get_product_by_id(self, id_product: int):
+        qry = text(
+            """
+            SELECT id, name, description, price, quantity_in_stock
+            FROM products
+            WHERE id = :id_product
+            """
+        )
         try:
-            for prod in products:
-                if id_product == prod.id:
-                    return {"product": prod}
-            return {"message": "The product doesnt exists"}
-        except Exception as e:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+            result = self.db.execute(qry, {"id_product": id_product})
+            expected = result.mappings().first()
+            if expected is None:
+                return {"message": "The product ID does not exists"}
+            return expected
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
-    def put_product(self, id_product: int, product: CreateProduct):
+    def create_products(self, product: CreateProduct):
+        qry = text(
+            """
+            INSERT INTO products (name, description, category, price, quantity_in_stock, in_stock, img_product_url)
+            VALUES (:name, :description, :category, :price, :quantity_in_stock, :in_stock, :img_product_url)
+            RETURNING *
+            """
+        )
+        params = {
+            "name": product.name,
+            "description": product.description,
+            "category": product.category,
+            "price": product.price,
+            "quantity_in_stock": product.quantity_in_stock,
+            "in_stock": product.in_stock,
+            "img_product_url": product.img_product_url
+        }
         try:
-            ind = None
-            for i, prod in enumerate(products):
-                if prod.id == id_product:
-                    ind = i
-                    break
-            if ind is not None:
-                products[ind] = product
-                products[ind].id = id_product
-                return {"product": product, "message": "The product has been changed!"}
-            return {"message": "The product doesnt exists."}
-        except ValueError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+            results = self.db.execute(qry, params)
+            new_product = results.mappings().first()
+
+            self.db.commit()
+            return new_product
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
+
+    def put_product(self, id_product: int, new_product: CreateProduct):
+        qry = text(
+            """
+            UPDATE products
+            SET name = :name, description = :description, price = :price, quantity_in_stock = :quantity_in_stock, in_stock = :in_stock
+            WHERE id = :id_product
+            """
+        )
+        params = {
+            "id_product": id_product,
+            "name": new_product.name,
+            "description": new_product.description,
+            "price": new_product.price,
+            "quantity_in_stock": new_product.quantity_in_stock,
+            "in_stock": new_product.in_stock
+        }
+        try:
+            result = self.db.execute(qry, params)
+            if result.rowcount == 0:
+                return {"message": "The product ID does not exists"}
+            self.db.commit()
+            return {"message": "The product has been updated", "product": params}
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error: ", e)
 
     def delete_product(self, id_product: int):
+        qry = text(
+            """
+            DELETE FROM products
+            WHERE id = :id_product
+            """
+        )
         try:
-            for prod in products:
-                if id_product == prod.id:
-                    products.remove(prod)
-                    return {"message": "The product has been deleted."}
-            return {"message": "The product doesnt exists"}
-        except Exception as e:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+            results = self.db.execute(qry, {"id_product": id_product})
+            if results.rowcount == 0:
+                return {"message": "The product ID does not exists"}
+            self.db.commit()
+            return {"message": "The product has been deleted!"}
+        except SQLAlchemyError as e:
+            raise Exception("Internal Error:")
+
+    def reduce_stock(self, id_product: int, quantity_reduced: ReduceStockOfProduct):
+        qry_update_quantity_in_stock = text(
+            """
+            UPDATE products
+            SET quantity_in_stock = quantity_in_stock - :quantity_reduced
+            WHERE id = :id_product
+            
+            """
+        )
+        qry_update_status_in_stock = text(
+            """
+            UPDATE products
+            SET in_stock = FALSE
+            WHERE id = :id_product
+            """
+        )
+        qry_verif = text(
+            """
+            SELECT quantity_in_stock
+            FROM products
+            WHERE id = :id_product
+
+            """
+        )
+        param_for_verif = {
+            "id_product": id_product,
+        }
+        params_for_update = {
+            "id_product": id_product,
+            "quantity_reduced": quantity_reduced.quantity_in_stock
+        }
+        try:
+            result_from_select = self.db.execute(qry_verif, param_for_verif)
+            result_to_fetch_one = result_from_select.fetchone()
+            results_verif = result_to_fetch_one[0]
+            if results_verif is None:
+                return {"message": "The product ID does not exists"}
+
+            results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
+            if results_update.rowcount == 0:
+                return {"message": "The product ID does not exists"}
+
+            if results_verif < quantity_reduced.quantity_in_stock:
+                return {"message": "The quantity is greater than the amount in stock"}
+
+            if results_verif - quantity_reduced.quantity_in_stock == 0:
+                self.db.execute(qry_update_status_in_stock, param_for_verif)
+                self.db.commit()
+
+            self.db.commit()
+            finally_result = self.db.execute(text("""
+            SELECT name, description, price, quantity_in_stock, in_stock
+            FROM products
+            WHERE id = :id_product
+            """), param_for_verif)
+            return finally_result.mappings().first()
+
+
+        except SQLAlchemyError as e:
+            self.db.rollback()
+            raise
