@@ -10,6 +10,7 @@ class CreateProduct(BaseModel):
     price: float
     quantity_in_stock: int
     in_stock: bool
+    img_product_url: str
 
     model_config = {
         "json_schema_extra": {
@@ -20,11 +21,12 @@ class CreateProduct(BaseModel):
                     "category": "Makeup",
                     "price": 39.99,
                     "quantity_in_stock": 12,
-                    "in_stock": True
+                    "in_stock": True,
+                    "img_product_url": "http://localhost:8000/assets"
                 }
             ]
         }
     }
 
-# Because is an local system, all products will be stored in "products" array
+# Because is a local system, all products will be stored in "products" array
 products = []
