@@ -2,7 +2,8 @@ from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-from schemas.schema_product import CreateProduct, ReduceStockOfProduct
+from schemas.schema_product import CreateProduct, ReduceStockOfProduct, PutNewProduct
+
 
 def ProductNotFound(Exception):
     pass
@@ -25,7 +26,7 @@ class ServiceProducts:
     def get_product_by_id(self, id_product: int):
         qry = text(
             """
-            SELECT id, name, description, price, quantity_in_stock
+            SELECT id, name, description, price, quantity_in_stock, img_product_url
             FROM products
             WHERE id = :id_product
             """
@@ -65,7 +66,7 @@ class ServiceProducts:
         except SQLAlchemyError as e:
             raise Exception("Internal Error: ", e)
 
-    def put_product(self, id_product: int, new_product: CreateProduct):
+    def put_product(self, id_product: int, new_product: PutNewProduct):
         qry = text(
             """
             UPDATE products
