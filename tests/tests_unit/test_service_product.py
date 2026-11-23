@@ -153,3 +153,15 @@ class TestServiceProduct:
         assert result["product"]["in_stock"] == False
         db.execute.assert_called_once()
         db.commit.assert_called_once()
+
+    def test_delete_product(self):
+        db = Mock()
+        db.execute.return_value.mappings.return_value.first.return_value = {
+            "message": "The product has been deleted!"
+        }
+        id_product = 1
+        service = ServiceProducts(db)
+        result = service.delete_product(id_product)
+        assert result["message"] == "The product has been deleted!"
+        db.execute.assert_called_once()
+        db.commit.assert_called_once()
