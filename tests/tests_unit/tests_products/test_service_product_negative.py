@@ -66,3 +66,11 @@ class TestServiceProductNegative:
             ))
         db.execute.assert_not_called()
 
+    def test_delete_with_inexistent_id(self):
+        db = Mock()
+        db.execute.return_value.mappings.return_value.first.return_value = None
+        service = ServiceProducts(db)
+        with pytest.raises(HTTPException):
+            service.delete_product(1)
+        db.execute.assert_called_once()
+

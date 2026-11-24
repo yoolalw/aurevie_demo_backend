@@ -1,4 +1,4 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from pydantic import ValidationError
 
 from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
@@ -106,9 +106,9 @@ class ServiceProducts:
             """
         )
         try:
-            results = self.db.execute(qry, {"id_product": id_product})
-            if results.rowcount == 0:
-                raise
+            results = self.db.execute(qry, {"id_product": id_product}).mappings().first()
+            if results is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product ID not found")
             self.db.commit()
             return {"message": "The product has been deleted!"}
         except SQLAlchemyError as e:
@@ -171,7 +171,6 @@ class ServiceProducts:
             """), param_for_verif)
             return finally_result.mappings().first()
 
-
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise
+            raise Exception("Internal server error: ", e)
