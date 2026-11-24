@@ -1,6 +1,7 @@
 from unittest.mock import Mock
 
 import pytest
+from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -39,12 +40,29 @@ class TestServiceProductNegative:
         db = Mock()
         db.execute.return_value.mappings.return_value.first.return_value = None
         service = ServiceProducts(db)
-        service.put_product(id_product=1, new_product=PutNewProduct(
-            name="Maskara",
-            description="Gives you ever more",
-            price=29.99,
-            quantity_in_stock=0,
-            in_stock=False
-        ))
+        with pytest.raises(HTTPException):
+            service.put_product(id_product=1, new_product=PutNewProduct(
+                name="Maskara",
+                description="Gives you ever more",
+                price=29.99,
+                quantity_in_stock=0,
+                in_stock=False
+            ))
+
         db.execute.assert_called_once()
         db.commit.assert_not_called()
+
+    def test_trying_to_insert_incorrect_type_of_data_in_a_product(self):
+        db = Mock()
+        db.execute.return_value.mappings.return_value.first.return_value = None
+        service = ServiceProducts(db)
+        with pytest.raises(ValidationError):
+            service.put_product(id_product=1, new_product=PutNewProduct(
+                name="Maskara",
+                description="Gives you ever more",
+                price="djsfklsf",
+                quantity_in_stock=0,
+                in_stock=False
+            ))
+        db.execute.assert_not_called()
+
