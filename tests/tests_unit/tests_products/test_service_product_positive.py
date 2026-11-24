@@ -1,10 +1,12 @@
+import uuid
 from unittest.mock import Mock, MagicMock
+from uuid import UUID
 
 from schemas.schema_product import CreateProduct, PutNewProduct
 from services.service_product import ServiceProducts
 
 
-class TestServiceProduct:
+class TestServiceProductPositive:
     def test_create_new_product(self):
         db = Mock()  # declara inicialmente a variavel que armazenara o Mock()
         db.execute.return_value.mappings.return_value.first.return_value = {
@@ -165,3 +167,4 @@ class TestServiceProduct:
         assert result["message"] == "The product has been deleted!"
         db.execute.assert_called_once()
         db.commit.assert_called_once()
+

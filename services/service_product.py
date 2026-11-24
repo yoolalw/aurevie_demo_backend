@@ -1,6 +1,9 @@
+from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
 from sqlalchemy.orm import Session
 from sqlalchemy import text
+
 
 from schemas.schema_product import CreateProduct, ReduceStockOfProduct, PutNewProduct
 
@@ -63,7 +66,11 @@ class ServiceProducts:
 
             self.db.commit()
             return new_product
+        except ValidationError as e:
+            self.db.rollback()
+            raise ValidationError("Incorrect types: ", e)
         except SQLAlchemyError as e:
+            self.db.rollback()
             raise Exception("Internal Error: ", e)
 
     def put_product(self, id_product: int, new_product: PutNewProduct):
@@ -85,7 +92,7 @@ class ServiceProducts:
         try:
             result = self.db.execute(qry, params)
             if result.rowcount == 0:
-                return {"message": "The product ID does not exists"}
+                raise HTTPException(status_code=404, detail="Product not found")
             self.db.commit()
             return {"message": "The product has been updated", "product": params}
         except SQLAlchemyError as e:
