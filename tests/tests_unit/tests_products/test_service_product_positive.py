@@ -2,7 +2,7 @@ import uuid
 from unittest.mock import Mock, MagicMock
 from uuid import UUID
 
-from schemas.schema_product import CreateProduct, PutNewProduct
+from schemas.schema_product import CreateProduct, PutNewProduct, ReduceStockOfProduct
 from services.service_product import ServiceProducts
 
 
@@ -161,10 +161,77 @@ class TestServiceProductPositive:
         db.execute.return_value.mappings.return_value.first.return_value = {
             "message": "The product has been deleted!"
         }
-        id_product = 1
         service = ServiceProducts(db)
-        result = service.delete_product(id_product)
+        result = service.delete_product(1)
         assert result["message"] == "The product has been deleted!"
         db.execute.assert_called_once()
         db.commit.assert_called_once()
+
+    def test_reduce_stock_in_one(self):
+        db = Mock()
+
+        result_select = Mock()
+        result_select.fetchone.return_value = (10,)
+
+        result_update = Mock()
+        result_update.rowcount = 1
+
+        result_final = Mock()
+        result_final.mappings.return_value.first.return_value = {
+            "name": "Mask",
+            "quantity_in_stock": 9,
+            "in_stock": True
+        }
+
+        db.execute.side_effect = [
+            result_select,
+            result_update,
+            result_final
+        ]
+
+        service = ServiceProducts(db)
+
+        result = service.reduce_stock(
+            id_product=1,
+            quantity_reduced=ReduceStockOfProduct(quantity_in_stock=1)
+        )
+
+        assert result["quantity_in_stock"] == 9
+        assert result["in_stock"] is True
+
+        db.execute.assert_called()
+        db.commit.assert_called_once()
+
+    def test_reduce_stock_in_all_products(self):
+        db = Mock()
+        result_select = Mock()
+        result_select.fetchone.return_value = (10,)
+
+        result_update = Mock()
+        result_update.rowcount = 1
+
+        result_status = Mock()
+
+        result_final = Mock()
+        result_final.mappings.return_value.first.return_value = {
+            "name": "Mask",
+            "quantity_in_stock": 0,
+            "in_stock": False
+        }
+
+        db.execute.side_effect = [
+            result_select,
+            result_update,
+            result_status,
+            result_final
+        ]
+
+        service = ServiceProducts(db)
+        result = service.reduce_stock(id_product=1, quantity_reduced=ReduceStockOfProduct(quantity_in_stock=10))
+        assert result["quantity_in_stock"] == 0
+        assert result["in_stock"] == False
+        db.execute.assert_called()
+        db.commit.assert_called()
+
+
 

@@ -120,7 +120,6 @@ class ServiceProducts:
             UPDATE products
             SET quantity_in_stock = quantity_in_stock - :quantity_reduced
             WHERE id = :id_product
-            
             """
         )
         qry_update_status_in_stock = text(
@@ -143,17 +142,17 @@ class ServiceProducts:
         }
         params_for_update = {
             "id_product": id_product,
-            "quantity_reduced": quantity_reduced.quantity_in_stock
+            "quantity_reduced": quantity_reduced
         }
         try:
-            result_from_select = self.db.execute(qry_verif, param_for_verif)
-            result_to_fetch_one = result_from_select.fetchone()
-            results_verif = result_to_fetch_one[0]
+            result_from_select = self.db.execute(qry_verif, param_for_verif).fetchone()
+            results_verif = result_from_select[0]
+
             if results_verif is None:
                 return {"message": "The product ID does not exists"}
 
             results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
-            if results_update.rowcount == 0:
+            if results_update is None:
                 return {"message": "The product ID does not exists"}
 
             if results_verif < quantity_reduced.quantity_in_stock:
@@ -165,10 +164,10 @@ class ServiceProducts:
 
             self.db.commit()
             finally_result = self.db.execute(text("""
-            SELECT name, description, price, quantity_in_stock, in_stock
-            FROM products
-            WHERE id = :id_product
-            """), param_for_verif)
+                        SELECT name, quantity_in_stock, in_stock
+                        FROM products
+                        WHERE id = :id_product
+                        """), param_for_verif)
             return finally_result.mappings().first()
 
         except SQLAlchemyError as e:
