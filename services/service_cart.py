@@ -3,8 +3,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from schemas.schema_cart import CreateCart
-
 
 class ServiceCarts:
     def __init__(self, db: Session):
@@ -51,5 +49,18 @@ class ServiceCarts:
             raise Exception(e)
 
     def get_cart_by_id(self, id_cart: int):
-        return
+        qry_select_by_id = text("""
+            SELECT *
+            FROM carts
+            WHERE id = :id_cart           
+        """)
+        try:
+            results = self.db.execute(qry_select_by_id, params={"id_cart": id_cart}).mappings().first()
+            if results is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The cart ID doesnt exists")
+            return results
+
+        except SQLAlchemyError as e:
+            self.db.rollback()
+            raise Exception(e)
 

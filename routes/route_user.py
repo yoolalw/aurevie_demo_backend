@@ -18,11 +18,6 @@ def get_current_user(db: Session = Depends(get_connection), token: str = Depends
     return service.validate_token(token)
 
 
-@router.get("/aaaa")
-def aaaa(user:Annotated[dict, Depends(get_current_user)]):
-    return {"user": user}
-
-
 @router.post("/users/new-user", status_code=status.HTTP_201_CREATED)
 def create_user(user: CreateUser, db: Session = Depends(get_connection)):
     service = ServiceUser(db)
@@ -42,7 +37,8 @@ def get_user_by_id(id_user: int, db: Session = Depends(get_connection)):
 
 
 @router.patch("/users/{id_user}", status_code=status.HTTP_200_OK)
-def change_user_password(id_user: int, password: ChangePassword, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
+def change_user_password(id_user: int, password: ChangePassword, db: Session = Depends(get_connection),
+                         token: str = Depends(oauth2_bearer)):
     service = ServiceUser(db)
     service.validate_token(token)
     return service.update_password(id_user, password)

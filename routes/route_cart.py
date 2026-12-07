@@ -18,9 +18,16 @@ def get_all_carts(db: Session = Depends(get_connection)):
 
 
 @router.post("/carts/new-cart")
-def create_new_cart(id_user: int,db: Session = Depends(get_connection)):
+def create_new_cart(id_user: int, db: Session = Depends(get_connection)):
     service = ServiceCarts(db)
     return service.post_new_cart(id_user=id_user)
+
+
+@router.get("/cart/{id_cart}")
+def get_cart_by_id(id_cart: int, db: Session = Depends(get_connection)):
+    service = ServiceCarts(db)
+    return service.get_cart_by_id(id_cart)
+
 # @router.post("/cart/new-cart")
 # def create_cart(id_user:int):
 #     return service.create_cart(id_user)
