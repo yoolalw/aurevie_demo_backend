@@ -3,9 +3,8 @@ from unittest.mock import Mock
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
-from sqlalchemy.exc import SQLAlchemyError
 
-from schemas.schema_product import CreateProduct, PutNewProduct
+from schemas.schema_product import CreateProduct, PutNewProduct, ReduceStockOfProduct
 from services.service_product import ServiceProducts
 
 
@@ -24,7 +23,6 @@ class TestServiceProductNegative:
                 img_product_url="https://i.pinimg.com/736x/fe/67/0c/fe670c8da0fa491f76010d49aacf37f4.jpg"
             )
             service.create_products(product_with_incorrect_types)
-
         db.execute.assert_not_called()
 
     def test_trying_to_get_products_with_inexistent_id(self):
@@ -74,3 +72,49 @@ class TestServiceProductNegative:
             service.delete_product(1)
         db.execute.assert_called_once()
 
+    def test_reduce_stock_of_inexistent_id(self):
+        db = Mock()
+        return_qry_verify = Mock()
+        return_qry_verify.fetchone.return_value = (None,)
+        return_row_count = Mock()
+        return_row_count.rowcount = 0
+        result_final = Mock()
+        result_final.execute.return_value = {
+            "message": "The product ID does not exists"
+        }
+        db.execute.side_effect = [
+            return_qry_verify,
+            return_row_count,
+            result_final
+        ]
+
+        service = ServiceProducts(db)
+        result = service.reduce_stock(id_product=1, quantity_reduced=ReduceStockOfProduct(quantity_in_stock=1))
+        print(result)
+        db.execute.assert_called()
+        db.commit.assert_not_called()
+
+    def test_reduce_stock_with_low_quantity(self):
+        db = Mock()
+        return_qry_verify = Mock()
+        return_qry_verify.fetchone.return_value = (2,)
+
+        return_rowcount = Mock()
+        return_rowcount.return_value = 0
+
+        return_final = Mock()
+        return_final.execute.return_value = {
+            "message": "The quantity is greater than the amount in stock"
+        }
+
+        db.execute.side_effect = [
+            return_qry_verify,
+            return_rowcount,
+            return_final
+        ]
+
+        service = ServiceProducts(db)
+        results = service.reduce_stock(id_product=1, quantity_reduced=ReduceStockOfProduct(quantity_in_stock=4))
+        print(results)
+        db.execute.assert_called()
+        db.commit.assert_not_called()

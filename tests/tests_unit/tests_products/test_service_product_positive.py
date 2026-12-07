@@ -232,6 +232,3 @@ class TestServiceProductPositive:
         assert result["in_stock"] == False
         db.execute.assert_called()
         db.commit.assert_called()
-
-
-
