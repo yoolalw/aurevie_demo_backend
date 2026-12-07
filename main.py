@@ -1,11 +1,13 @@
 from fastapi import FastAPI
 
-from database import engine, Base
-from routes.route_product import router as router_product
-from routes.route_user import router as router_user
 from routes.route_cart import router as router_cart
 from models.model_product import Products
 from models.model_user import Users
+from models.model_cart import Cart, CartItem
+from database import engine, Base
+from routes.route_product import router as router_product
+from routes.route_user import router as router_user
+
 app = FastAPI()
 
 app.include_router(router_product)
