@@ -19,7 +19,7 @@ class ServiceCartItem:
             """
         )
         query_select = text("""
-            SELECT id_product, quantity, unit_price, subtotal
+            SELECT id_cart_item, id_product, quantity, unit_price, subtotal
             FROM cart_items
             WHERE id_cart = :id_cart
         """)
@@ -54,6 +54,7 @@ class ServiceCartItem:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Cart Item doesnt exists")
 
             result_qry_delete_item = self.db.execute(qry_delete_item, params={"id_cart_item": id_cart_item})
+            self.db.commit()
             return {"message": "The product has been deleted"}
 
         except SQLAlchemyError as e:

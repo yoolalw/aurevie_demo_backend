@@ -81,13 +81,40 @@ class ServiceCarts:
             RETURNING *
             """
         )
+        qry_verify_if_product_already_exists = text(
+            """
+            SELECT id_product
+            FROM cart_items
+            WHERE id_product = :id_product AND id_cart = :id_cart
+            """
+        )
+        qry_update_quantity = text(
+            """
+            UPDATE cart_items
+            SET quantity = :quantity, subtotal = :subtotal
+            WHERE id_product = :id_product
+            RETURNING *
+            """
+        )
         try:
             results_find_id = self.db.execute(qry_select_product,
                                               params={"id_product": cart_item_create.id_product}).fetchone()
-
             if results_find_id is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Product ID doesnt exists")
             object_price = results_find_id[1]
+
+            result_find_product_in_cart = self.db.execute(qry_verify_if_product_already_exists,
+                                                          params={"id_product": cart_item_create.id_product,
+                                                                  "id_cart": id_cart}).mappings().first()
+            if result_find_product_in_cart is not None:
+                result_updating_quantity = self.db.execute(qry_update_quantity,
+                                                           params={"id_product": cart_item_create.id_product,
+                                                                   "quantity": cart_item_create.quantity,
+                                                                   "subtotal": object_price * cart_item_create.quantity})
+                print(result_updating_quantity.mappings().first())
+                if result_updating_quantity.rowcount != 0:
+                    self.db.commit()
+                    return {"message": "This product already exists in your cart!"}
 
             results_insert_cart_item = self.db.execute(qry_insert_cart_item,
                                                        params={"id_product": cart_item_create.id_product,
@@ -95,10 +122,26 @@ class ServiceCarts:
                                                                "quantity": cart_item_create.quantity,
                                                                "unit_price": object_price,
                                                                "subtotal": object_price * cart_item_create.quantity}).mappings().first()
-
             self.db.commit()
             return {"message": "Product added successfully", "product": results_insert_cart_item}
+        except SQLAlchemyError as e:
+            self.db.rollback()
+            raise Exception(e)
+
+    def delete_cart(self, id_cart: int):
+        qry_delete = text(
+            """
+            DELETE FROM carts
+            WHERE id = :id_cart
+            """
+        )
+        try:
+            results = self.db.execute(qry_delete, params={"id_cart": id_cart})
+            if results.rowcount == 0:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Cart ID doesnt exists")
+
+            self.db.commit()
+            return {"message": "The product has been deleted"}
 
         except SQLAlchemyError as e:
-            self.db.commit()
             raise Exception(e)

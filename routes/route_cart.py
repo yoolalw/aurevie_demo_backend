@@ -46,3 +46,8 @@ def get_all_cart_items(id_cart: int, db: Session = Depends(get_connection)):
 def delete_cart_item(id_cart_item: int, db: Session = Depends(get_connection)):
     service = ServiceCartItem(db)
     return service.delete_cart_item(id_cart_item)
+
+@router.delete("/cart/{id_cart}")
+def delete_cart(id_cart: int, db: Session = Depends(get_connection)):
+    service = ServiceCarts(db)
+    service.delete_cart(id_cart)
