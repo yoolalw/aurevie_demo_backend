@@ -27,7 +27,7 @@ def create_new_cart(id_user: int, db: Session = Depends(get_connection)):
 @router.get("/cart/{id_cart}")
 def get_cart_by_id(id_cart: int, db: Session = Depends(get_connection)):
     service = ServiceCarts(db)
-    return service.get_cart_by_id(id_cart)
+    return service.get_cart_with_features(id_cart)
 
 
 @router.post("/cart/new-product")

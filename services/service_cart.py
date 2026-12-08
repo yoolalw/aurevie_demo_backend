@@ -145,3 +145,42 @@ class ServiceCarts:
 
         except SQLAlchemyError as e:
             raise Exception(e)
+
+    def calculate_total(self, id_cart: int):
+        qry_select_subtotal = text(
+            """
+            SELECT subtotal
+            FROM cart_items
+            WHERE id_cart = :id_cart
+            """
+        )
+        qry_alter_total_of_cart = text(
+            """
+            UPDATE carts
+            SET total_value = :total_value
+            WHERE id = :id_cart
+            """
+        )
+        try:
+            results_qry_subtotal = self.db.execute(qry_select_subtotal,
+                                                   params={"id_cart": id_cart}).mappings().all()
+            if results_qry_subtotal is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Cart Item ID doesnt exists")
+
+            subtotal_selected = results_qry_subtotal
+            print(subtotal_selected)
+            total_value = sum(item["subtotal"] for item in subtotal_selected)
+            print(total_value)
+
+            results_qry_update = self.db.execute(qry_alter_total_of_cart, params={"total_value": round(total_value, 3),
+                                                                                  "id_cart": id_cart})
+            if results_qry_update.rowcount != 0:
+                self.db.commit()
+                return {"message": "The total has been changed", "new_value": total_value}
+            self.db.commit()
+
+        except SQLAlchemyError as e:
+            raise Exception(e)
+
+    def get_cart_with_features(self, id_cart: int):
+        return self.calculate_total(id_cart) and self.get_cart_by_id(id_cart)
