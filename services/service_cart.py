@@ -3,6 +3,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from schemas.schema_cart import CartItemCreate, CartItem
+
 
 class ServiceCarts:
     def __init__(self, db: Session):
@@ -64,3 +66,39 @@ class ServiceCarts:
             self.db.rollback()
             raise Exception(e)
 
+    def create_new_cart_item(self, cart_item_create: CartItemCreate, id_cart: int):
+        qry_select_product = text(
+            """
+            SELECT id, price
+            FROM products
+            WHERE id = :id_product
+            """
+        )
+        qry_insert_cart_item = text(
+            """
+            INSERT INTO cart_items (id_product, id_cart, quantity, unit_price, subtotal)
+            VALUES (:id_product, :id_cart, :quantity, :unit_price, :subtotal)
+            RETURNING *
+            """
+        )
+        try:
+            results_find_id = self.db.execute(qry_select_product,
+                                              params={"id_product": cart_item_create.id_product}).fetchone()
+
+            if results_find_id is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Product ID doesnt exists")
+            object_price = results_find_id[1]
+
+            results_insert_cart_item = self.db.execute(qry_insert_cart_item,
+                                                       params={"id_product": cart_item_create.id_product,
+                                                               "id_cart": id_cart,
+                                                               "quantity": cart_item_create.quantity,
+                                                               "unit_price": object_price,
+                                                               "subtotal": object_price * cart_item_create.quantity}).mappings().first()
+
+            self.db.commit()
+            return {"message": "Product added successfully", "product": results_insert_cart_item}
+
+        except SQLAlchemyError as e:
+            self.db.commit()
+            raise Exception(e)
