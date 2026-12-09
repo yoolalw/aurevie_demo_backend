@@ -9,7 +9,8 @@ class Order(Base):
     id_cart_item = Column(Integer, ForeignKey("cart_items.id_cart_item"), nullable=False)
     id_user = Column(Integer, ForeignKey("users.id"), nullable=False)
     status = Column(Enum('IN_PROGRESS', 'PAID', 'CANCELLED', name="status_order"), nullable=False)
-    total_value = Column(Integer, nullable=False)
+    quantity_items = Column(Integer, nullable=False)
+    total_value = Column(Float, nullable=False)
 
 class Payment(Base):
     __tablename__ = "payment"

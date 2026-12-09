@@ -14,8 +14,22 @@ class PaymentMethod(Enum):
 
 class PaymentModel(BaseModel):
     id_payment: int | None = None
-    id_order: int
+    id_order: int | None = None
     payment_method: PaymentMethod
-    value_to_pay: float
+    value_to_pay: float | None = None
     paid_amount: float
-    status_payment: StatusPayment
+    status_payment: StatusPayment | None = None
+
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "payment_method": 1,
+
+                    "paid_amount": 100,
+
+                }
+            ]
+
+        }
+    }
