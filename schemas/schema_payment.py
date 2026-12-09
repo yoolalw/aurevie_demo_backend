@@ -1,9 +1,21 @@
+from enum import Enum
+
 from pydantic import BaseModel
 
+
+class StatusPayment(Enum):
+    REPROVED = 0
+    APPROVED = 1
+
+
+class PaymentMethod(Enum):
+    PIX = 1
+
+
 class PaymentModel(BaseModel):
-    id_payment: int | None=None
+    id_payment: int | None = None
     id_order: int
-    payment_method: str
+    payment_method: PaymentMethod
     value_to_pay: float
     paid_amount: float
-    status_payment: str
+    status_payment: StatusPayment

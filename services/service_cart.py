@@ -110,7 +110,8 @@ class ServiceCarts:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Product ID doesnt exists")
             object_price = results_find_id[1]
 
-            results_verify_if_product_are_in_stock = self.db.execute(qry_verify_product_in_stock , params={"id_product": cart_item_create.id_product}).fetchone()
+            results_verify_if_product_are_in_stock = self.db.execute(qry_verify_product_in_stock, params={
+                "id_product": cart_item_create.id_product}).fetchone()
             results_get_param_in_stock = results_verify_if_product_are_in_stock[0]
             print(results_get_param_in_stock)
             if results_get_param_in_stock == False:
@@ -136,7 +137,8 @@ class ServiceCarts:
                                                                "unit_price": object_price,
                                                                "subtotal": object_price * cart_item_create.quantity}).mappings().first()
             self.db.commit()
-            return {"message": "Product added successfully", "product": results_insert_cart_item}
+            return status.HTTP_201_CREATED, {"message": "Product added successfully",
+                                             "product": results_insert_cart_item}
         except SQLAlchemyError as e:
             self.db.rollback()
             raise Exception(e)
