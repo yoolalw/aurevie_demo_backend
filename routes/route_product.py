@@ -24,33 +24,39 @@ def get_products_by_id(id_product: int, db: Session = Depends(get_connection)):
 
 
 @router.post("/products/new-product")
-def create_new_product(product: CreateProduct, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
+def create_new_product(product: CreateProduct, db: Session = Depends(get_connection),
+                       # token: str = Depends(oauth2_bearer)
+                       ):
     service = ServiceProducts(db)
     service_user = ServiceUser(db)
-    service_user.validate_token(token)
+    # service_user.validate_token(token)
     return service.create_products(product)
 
 
 @router.put("/products/{id_product}")
-def put_new_product(id_product: int, new_product: CreateProduct, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
+def put_new_product(id_product: int, new_product: CreateProduct, db: Session = Depends(get_connection),
+                    # token: str = Depends(oauth2_bearer)
+                    ):
     service = ServiceProducts(db)
     service_user = ServiceUser(db)
-    service_user.validate_token(token)
+    # service_user.validate_token(token)
     return service.put_product(id_product, new_product)
 
 
 @router.delete("/products/{id_product}")
-def delete_products(id_product: int, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
+def delete_products(id_product: int, db: Session = Depends(get_connection),  # token: str = Depends(oauth2_bearer)
+                    ):
     service = ServiceProducts(db)
     service_user = ServiceUser(db)
-    service_user.validate_token(token)
+    #     service_user.validate_token(token)
     return service.delete_product(id_product)
 
 
 @router.put("/products/{id_product}/reduce-stock")
-def put_new_stock(id_product: int, new_stock: ReduceStockOfProduct, db: Session = Depends(get_connection), token: str = Depends(oauth2_bearer)):
+def put_new_stock(id_product: int, new_stock: ReduceStockOfProduct, db: Session = Depends(get_connection),
+                  # token: str = Depends(oauth2_bearer)
+                  ):
     service = ServiceProducts(db)
     service_user = ServiceUser(db)
-    service_user.validate_token(token)
+    #     service_user.validate_token(token)
     return service.reduce_stock(id_product, new_stock)
-

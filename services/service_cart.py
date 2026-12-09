@@ -96,12 +96,25 @@ class ServiceCarts:
             RETURNING *
             """
         )
+        qry_verify_product_in_stock = text(
+            """
+            SELECT in_stock
+            FROM products
+            WHERE id = :id_product
+            """
+        )
         try:
             results_find_id = self.db.execute(qry_select_product,
                                               params={"id_product": cart_item_create.id_product}).fetchone()
             if results_find_id is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Product ID doesnt exists")
             object_price = results_find_id[1]
+
+            results_verify_if_product_are_in_stock = self.db.execute(qry_verify_product_in_stock , params={"id_product": cart_item_create.id_product}).fetchone()
+            results_get_param_in_stock = results_verify_if_product_are_in_stock[0]
+            print(results_get_param_in_stock)
+            if results_get_param_in_stock == False:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The product are not in stock.")
 
             result_find_product_in_cart = self.db.execute(qry_verify_if_product_already_exists,
                                                           params={"id_product": cart_item_create.id_product,

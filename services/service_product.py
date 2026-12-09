@@ -1,3 +1,4 @@
+from cryptography.hazmat.asn1.asn1 import NoneType
 from fastapi import HTTPException, status
 from pydantic import ValidationError
 
@@ -142,21 +143,21 @@ class ServiceProducts:
         }
         params_for_update = {
             "id_product": id_product,
-            "quantity_reduced": quantity_reduced
+            "quantity_reduced": quantity_reduced.quantity_in_stock
         }
         try:
             result_from_select = self.db.execute(qry_verif, param_for_verif).fetchone()
+            if result_from_select is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The product ID does not exists")
             results_verif = result_from_select[0]
+            print(results_verif)
 
-            if results_verif is None:
-                return {"message": "The product ID does not exists"}
 
             results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
-            if results_update is None:
-                return {"message": "The product ID does not exists"}
 
             if results_verif < quantity_reduced.quantity_in_stock:
-                return {"message": "The quantity is greater than the amount in stock"}
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                    detail="The quantity is greater than the amount in stock")
 
             if results_verif - quantity_reduced.quantity_in_stock == 0:
                 self.db.execute(qry_update_status_in_stock, param_for_verif)
