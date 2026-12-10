@@ -3,7 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from schemas.schema_order import OrderModel, ChangeStatusOrder
+from schemas.schema_order import OrderModel, ChangeStatusOrder, StatusOrder
 
 
 class ServiceOrder:
@@ -67,7 +67,7 @@ class ServiceOrder:
         except SQLAlchemyError as e:
             raise Exception(e)
 
-    def changing_status_order(self, id_order: int, new_status: ChangeStatusOrder):
+    def changing_status_order(self, id_order: int, new_status: StatusOrder):
         qry_finding_and_updating_order_status = text(
             """
             UPDATE orders
@@ -78,7 +78,7 @@ class ServiceOrder:
         )
         try:
             result_finding_status = self.db.execute(qry_finding_and_updating_order_status, params={"id_order": id_order,
-                                                                                                   "new_status": new_status.new_status}).mappings().first()
+                                                                                                   "new_status": new_status}).mappings().first()
             if result_finding_status is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Order ID doesnt exists")
             self.db.commit()

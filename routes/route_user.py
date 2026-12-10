@@ -51,7 +51,7 @@ def delete_user_by_id(id_user: int, db: Session = Depends(get_connection), token
     return service.delete_user(id_user)
 
 
-@router.post("/auth/login")
+@router.post("/auth/login", status_code=status.HTTP_200_OK)
 def login(login_data: LoginUser, db: Session = Depends(get_connection)):
     service = ServiceUser(db)
     return service.login(login_data)
