@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.expression import text
 
-from schemas.schema_payment import PaymentModel
+from schemas.schema_payment import PaymentModel, StatusPayment
 
 
 class ServicePayment:
@@ -20,7 +20,7 @@ class ServicePayment:
         """)
         qry_realizing_the_payment = text(
             """
-            INSERT INTO payments (id_order, payment_method, value_to_pay, paid_amount, status_payment)
+            INSERT INTO payment (id_order, payment_method, value_to_pay, paid_amount, status_payment)
             VALUES (:id_order, :payment_method, :value_to_pay, :paid_amount, :status_payment)
             RETURNING *
             """
@@ -33,21 +33,31 @@ class ServicePayment:
 
             total_value, status_order = results_get_total_and_status[0], results_get_total_and_status[1]
             print(total_value)
+            status_payment_approved = StatusPayment.APPROVED
 
-            if data_payment.paid_amount != data_payment.value_to_pay:
-                raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                                    detail="The paid amount are not equal the value to pay required. Try again.")
             results_realizing_the_payment = self.db.execute(qry_realizing_the_payment, params={"id_order": id_order,
                                                                                                "payment_method": data_payment.payment_method,
                                                                                                "value_to_pay": total_value,
                                                                                                "paid_amount": data_payment.paid_amount,
-                                                                                               "status_payment": data_payment.status_payment.APPROVED}).mappings().first()
+                                                                                               "status_payment": status_payment_approved}).mappings().first()
+            if data_payment.paid_amount != total_value:
+                raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                                    detail="The paid amount are not equal the value to pay required. Try again.")
+
+            print(data_payment.paid_amount)
+            print(total_value)
             print(results_realizing_the_payment)
             return {"message": "Payment successful!",
                     "data": {"id_order": id_order,
-                             "payment_method": data_payment.payment_method,
-                             "paid_amount": data_payment.paid_amount,
-                             "status_payment": data_payment.status_payment}}
+                             "payment_method":
+                                 results_realizing_the_payment[
+                                     "payment_method"],
+                             "paid_amount":
+                                 results_realizing_the_payment[
+                                     "paid_amount"],
+                             "status_payment":
+                                 results_realizing_the_payment[
+                                     "status_payment"]}}
 
         except SQLAlchemyError as e:
             raise Exception(e)
