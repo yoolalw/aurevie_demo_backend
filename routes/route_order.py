@@ -6,6 +6,7 @@ from schemas.schema_order import OrderModel
 from schemas.schema_payment import PaymentModel
 from services.service_order import ServiceOrder
 from services.service_payment import ServicePayment
+
 router = APIRouter(tags=["Order Collection"])
 
 
@@ -13,6 +14,12 @@ router = APIRouter(tags=["Order Collection"])
 def get_all_orders(db: Session = Depends(get_connection)):
     service = ServiceOrder(db)
     return service.get_all_orders()
+
+
+@router.get("/order/{id_order}", status_code=status.HTTP_200_OK)
+def get_order_by_id(id_order: int, db: Session = Depends(get_connection)):
+    service = ServiceOrder(db)
+    return service.get_order_by_id(id_order)
 
 
 @router.post("/orders/new-order", status_code=status.HTTP_201_CREATED)
@@ -26,3 +33,8 @@ def close_order(id_order: int, db: Session = Depends(get_connection)):
     service = ServiceOrder(db)
     return service.closing_order(id_order)
 
+
+@router.patch("/orders/cancel-order/{id_order}")
+def cancel_order(id_order: int, db: Session = Depends(get_connection)):
+    service = ServiceOrder(db)
+    return service.cancel_order(id_order)

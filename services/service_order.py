@@ -20,6 +20,24 @@ class ServiceOrder:
         except SQLAlchemyError as e:
             raise Exception(e)
 
+    def get_order_by_id(self, id_order: int):
+        qry_find_order_by_id = text(
+            """
+            SELECT * 
+            FROM orders
+            WHERE id_order = :id_order
+            """
+        )
+
+        try:
+
+            result_find_by_id = self.db.execute(qry_find_order_by_id, params={"id_order": id_order}).mappings().first()
+            if result_find_by_id is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Order ID doesnt exists")
+            return result_find_by_id
+        except SQLAlchemyError as e:
+            raise Exception(e)
+
     def create_new_orders(self, order_data: OrderModel):
         qry_insert = text(
             """
@@ -100,5 +118,22 @@ class ServiceOrder:
             return {"message": "The order has been closed."}
 
         except SQLAlchemyError as e:
+            self.db.rollback()
             raise Exception(e)
 
+    def cancel_order(self, id_order: int):
+        qry_cancel_order = text("""
+            UPDATE orders
+            SET status = :status_order
+            WHERE id_order = :id_order
+            RETURNING *
+        """)
+        try:
+            status_canceled = StatusOrder.CANCELLED
+            results_change_status = self.db.execute(qry_cancel_order, params={"id_order": id_order,
+                                                                              "status_order": status_canceled}).mappings().first()
+            if results_change_status is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Order ID doesnt exists")
+            return {"message": "The order status has been changed", "order": results_change_status}
+        except SQLAlchemyError as e:
+            raise Exception(e)
