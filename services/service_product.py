@@ -1,8 +1,13 @@
+from cryptography.hazmat.asn1.asn1 import NoneType
+from fastapi import HTTPException, status
+from pydantic import ValidationError
+
 from sqlalchemy.exc import SQLAlchemyError, OperationalError, NoSuchColumnError
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-from schemas.schema_product import CreateProduct, ReduceStockOfProduct
+from schemas.schema_product import CreateProduct, ReduceStockOfProduct, PutNewProduct
+
 
 def ProductNotFound(Exception):
     pass
@@ -25,7 +30,7 @@ class ServiceProducts:
     def get_product_by_id(self, id_product: int):
         qry = text(
             """
-            SELECT id, name, description, price, quantity_in_stock
+            SELECT id, name, description, price, quantity_in_stock, img_product_url
             FROM products
             WHERE id = :id_product
             """
@@ -62,10 +67,14 @@ class ServiceProducts:
 
             self.db.commit()
             return new_product
+        except ValidationError as e:
+            self.db.rollback()
+            raise ValidationError("Incorrect types: ", e)
         except SQLAlchemyError as e:
+            self.db.rollback()
             raise Exception("Internal Error: ", e)
 
-    def put_product(self, id_product: int, new_product: CreateProduct):
+    def put_product(self, id_product: int, new_product: PutNewProduct):
         qry = text(
             """
             UPDATE products
@@ -82,11 +91,11 @@ class ServiceProducts:
             "in_stock": new_product.in_stock
         }
         try:
-            result = self.db.execute(qry, params)
-            if result.rowcount == 0:
-                return {"message": "The product ID does not exists"}
+            result = self.db.execute(qry, params).mappings().first()
+            if result is None:
+                raise HTTPException(status_code=404, detail="Product not found")
             self.db.commit()
-            return {"message": "The product has been updated", "product": params}
+            return {"message": "The product has been updated", "product": result}
         except SQLAlchemyError as e:
             raise Exception("Internal Error: ", e)
 
@@ -98,9 +107,9 @@ class ServiceProducts:
             """
         )
         try:
-            results = self.db.execute(qry, {"id_product": id_product})
-            if results.rowcount == 0:
-                return {"message": "The product ID does not exists"}
+            results = self.db.execute(qry, {"id_product": id_product}).mappings().first()
+            if results is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product ID not found")
             self.db.commit()
             return {"message": "The product has been deleted!"}
         except SQLAlchemyError as e:
@@ -112,7 +121,6 @@ class ServiceProducts:
             UPDATE products
             SET quantity_in_stock = quantity_in_stock - :quantity_reduced
             WHERE id = :id_product
-            
             """
         )
         qry_update_status_in_stock = text(
@@ -138,18 +146,18 @@ class ServiceProducts:
             "quantity_reduced": quantity_reduced.quantity_in_stock
         }
         try:
-            result_from_select = self.db.execute(qry_verif, param_for_verif)
-            result_to_fetch_one = result_from_select.fetchone()
-            results_verif = result_to_fetch_one[0]
-            if results_verif is None:
-                return {"message": "The product ID does not exists"}
+            result_from_select = self.db.execute(qry_verif, param_for_verif).fetchone()
+            if result_from_select is None:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The product ID does not exists")
+            results_verif = result_from_select[0]
+            print(results_verif)
+
 
             results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
-            if results_update.rowcount == 0:
-                return {"message": "The product ID does not exists"}
 
             if results_verif < quantity_reduced.quantity_in_stock:
-                return {"message": "The quantity is greater than the amount in stock"}
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                    detail="The quantity is greater than the amount in stock")
 
             if results_verif - quantity_reduced.quantity_in_stock == 0:
                 self.db.execute(qry_update_status_in_stock, param_for_verif)
@@ -157,13 +165,12 @@ class ServiceProducts:
 
             self.db.commit()
             finally_result = self.db.execute(text("""
-            SELECT name, description, price, quantity_in_stock, in_stock
-            FROM products
-            WHERE id = :id_product
-            """), param_for_verif)
+                        SELECT name, quantity_in_stock, in_stock
+                        FROM products
+                        WHERE id = :id_product
+                        """), param_for_verif)
             return finally_result.mappings().first()
-
 
         except SQLAlchemyError as e:
             self.db.rollback()
-            raise
+            raise Exception("Internal server error: ", e)

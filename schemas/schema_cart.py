@@ -2,9 +2,8 @@ from pydantic import BaseModel, Field
 
 
 class CreateCart(BaseModel):
-    id: int | None = None,
+    id: int | None = None
     id_user: int | None = None
-    items: list[CartItem] = Field(default_factory=list)
     total_value: float = 0
 
     model_config = {
@@ -35,9 +34,9 @@ class CartItemCreate(BaseModel):
     }
 
 
-
 class CartItem(BaseModel):
     id_product: int
+    id_cart: int
     quantity: int
     unit_price: float
     subtotal: float
@@ -54,7 +53,3 @@ class CartItem(BaseModel):
             ]
         }
     }
-
-
-
-carts = []
