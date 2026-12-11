@@ -12,9 +12,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
 from sqlalchemy.sql.annotation import Annotated
+
 
 from schemas.schema_user import CreateUser, ChangePassword, LoginUser
 import secrets
@@ -23,21 +24,19 @@ load_dotenv()
 print(secrets.token_urlsafe(32))
 
 class JWTService:
-    ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES",
-                                            30)  # determine the time expiration of the token
-    pass
+    ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30)  # determine the time expiration of the token
+    SECRET_KEY = os.getenv("SECRET_KEY")  # os.getenv take all variables created on .env
+    ALGORITHM = os.getenv("ALGORITHM", "HS256")  # determine the type of hash
+
+    oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
+    bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 class ServiceUser:
     jwt_service = JWTService()
 
-    SECRET_KEY = os.getenv("SECRET_KEY")  # os.getenv take all variables created on .env
-    ALGORITHM = os.getenv("ALGORITHM", "HS256")  # determine the type of hash
-    ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES",
-    oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
-    bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-    if not SECRET_KEY:
-        raise RuntimeError("no secret key")
+    if not jwt_service.SECRET_KEY:
+        raise RuntimeError("No secret key")
 
     def __init__(self, db: Session):
         self.db = db
@@ -61,14 +60,14 @@ class ServiceUser:
     def create_access_token(self, data: dict):
         to_encode = data.copy()
         expire = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(
-            minutes=int(self.ACCESS_TOKEN_EXPIRE_MINUTES))
+            minutes=int(self.jwt_service.ACCESS_TOKEN_EXPIRE_MINUTES))
         to_encode.update({"exp": expire})
-        encoded_jwt = jwt.encode(to_encode, self.SECRET_KEY, algorithm=self.ALGORITHM)
+        encoded_jwt = jwt.encode(to_encode, self.jwt_service.SECRET_KEY, algorithm=self.jwt_service.ALGORITHM)
         return encoded_jwt
 
-    def validate_token(self, token: Annotated[str, Depends(oauth2_bearer)]):
+    def validate_token(self, token: Annotated[str, Depends(jwt_service.oauth2_bearer)]):
         try:
-            payload = jwt.decode(token, self.SECRET_KEY, algorithms=[self.ALGORITHM])
+            payload = jwt.decode(token, self.jwt_service.SECRET_KEY, algorithms=[self.jwt_service.SECRET_KEY])
             email: str = payload.get("email")
             id_user: str = payload.get("id")
             if email is None or id_user is None:
@@ -130,9 +129,8 @@ class ServiceUser:
             return result_insert_mapped
 
 
-        except IntegrityError as e:
+        except IntegrityError:
             self.db.rollback()
-
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                                 detail="User data violates a database constraint")
 

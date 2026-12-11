@@ -12,7 +12,6 @@ from schemas.schema_product import CreateProduct, ReduceStockOfProduct, PutNewPr
 def ProductNotFound(Exception):
     pass
 
-
 class ServiceProducts:
     def __init__(self, db: Session):
         self.db = db
