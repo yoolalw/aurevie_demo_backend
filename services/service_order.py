@@ -99,6 +99,7 @@ class ServiceOrder:
                                                                                                    "new_status": new_status}).mappings().first()
             if result_finding_status is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Order ID doesnt exists")
+
             self.db.commit()
             return result_finding_status
         except SQLAlchemyError as e:

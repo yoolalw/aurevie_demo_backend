@@ -8,6 +8,7 @@ from sqlalchemy.sql.expression import text
 from schemas.schema_order import StatusOrder, ChangeStatusOrder
 from schemas.schema_payment import PaymentModel, StatusPayment
 from services.service_order import ServiceOrder
+from services.service_product import ServiceProducts
 
 
 class ServicePayment:
@@ -28,6 +29,7 @@ class ServicePayment:
             """
         )
         try:
+            service_product = ServiceProducts(self.db)
             service_order = ServiceOrder(self.db)
             results_get_total_and_status = self.db.execute(qry_get_status_and_total_to_pay,
                                                            params={"id_order": id_order}).fetchone()
