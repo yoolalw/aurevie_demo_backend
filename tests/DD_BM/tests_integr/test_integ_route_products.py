@@ -3,11 +3,8 @@ from pathlib import Path
 import allure
 import pytest
 import requests
-from pandas.core.config_init import pc_precision_doc
 
-from tests.data.utils import json_healthy_returns, load_json_product_creation
-
-from services.service_product import ServiceProducts
+from tests.DD_BM.data.utils import json_healthy_returns, load_json_product_creation
 
 endpoint = "http://127.0.0.1:8000"
 

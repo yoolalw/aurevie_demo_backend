@@ -109,7 +109,7 @@ class ServiceCarts:
             if results_find_id is None:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The Product ID doesnt exists")
             object_price = results_find_id[1]
-
+            print(object_price)
             results_verify_if_product_are_in_stock = self.db.execute(qry_verify_product_in_stock, params={
                 "id_product": cart_item_create.id_product}).fetchone()
             results_get_param_in_stock = results_verify_if_product_are_in_stock[0]

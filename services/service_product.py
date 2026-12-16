@@ -152,15 +152,15 @@ class ServiceProducts:
             print(results_verif)
 
 
-            results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
-
             if results_verif < quantity_reduced.quantity_in_stock:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                                     detail="The quantity is greater than the amount in stock")
 
+
             if results_verif - quantity_reduced.quantity_in_stock == 0:
                 self.db.execute(qry_update_status_in_stock, param_for_verif)
                 self.db.commit()
+            results_update = self.db.execute(qry_update_quantity_in_stock, params_for_update)
 
             self.db.commit()
             finally_result = self.db.execute(text("""
